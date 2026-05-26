@@ -14,6 +14,10 @@ import io
 
 app = Flask(__name__)
 
+# =========================
+# DEVIS PDF
+# =========================
+
 @app.route('/generate-pdf', methods=['POST'])
 def generate_pdf():
 
@@ -39,6 +43,7 @@ def generate_pdf():
     title = """
     <font size="24"><b>Marcolorie Société</b></font>
     """
+
     elements.append(Paragraph(title, styles['Title']))
 
     subtitle = """
@@ -46,15 +51,21 @@ def generate_pdf():
     Solutions & Automatisations Professionnelles
     </font>
     """
+
     elements.append(Paragraph(subtitle, styles['Normal']))
     elements.append(Spacer(1, 20))
 
-    line = HRFlowable(width="100%", thickness=2, color=violet)
+    line = HRFlowable(
+        width="100%",
+        thickness=2,
+        color=violet
+    )
+
     elements.append(line)
     elements.append(Spacer(1, 20))
 
-    # INFOS DEVIS
-    devis_title = f"""
+    # TITRE
+    devis_title = """
     <font size="22" color="#6C3BFF">
     <b>DEVIS</b>
     </font>
@@ -121,7 +132,10 @@ def generate_pdf():
         ]
     ]
 
-    table = Table(table_data, colWidths=[250, 120, 140])
+    table = Table(
+        table_data,
+        colWidths=[250, 120, 140]
+    )
 
     table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, 0), violet),
@@ -192,6 +206,63 @@ def generate_pdf():
         as_attachment=True,
         download_name='devis.pdf'
     )
+
+# =========================
+# PROPOSITION COMMERCIALE IA
+# =========================
+
+@app.route('/generate-proposal', methods=['POST'])
+def generate_proposal():
+
+    data = request.json
+
+    contenu = data.get("contenu", "")
+
+    buffer = io.BytesIO()
+
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        rightMargin=40,
+        leftMargin=40,
+        topMargin=40,
+        bottomMargin=40
+    )
+
+    styles = getSampleStyleSheet()
+
+    elements = []
+
+    title = Paragraph(
+        "PROPOSITION COMMERCIALE IA",
+        styles['Title']
+    )
+
+    elements.append(title)
+
+    elements.append(Spacer(1, 20))
+
+    texte = Paragraph(
+        contenu,
+        styles['BodyText']
+    )
+
+    elements.append(texte)
+
+    doc.build(elements)
+
+    buffer.seek(0)
+
+    return send_file(
+        buffer,
+        mimetype='application/pdf',
+        as_attachment=True,
+        download_name='proposal.pdf'
+    )
+
+# =========================
+# START SERVER
+# =========================
 
 if __name__ == '__main__':
     app.run(port=5000)
