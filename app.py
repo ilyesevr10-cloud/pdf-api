@@ -223,7 +223,10 @@ def generate_proposal():
 
     pdf_buffer = io.BytesIO()
 
-    HTML(string=contenu).write_pdf(pdf_buffer)
+    HTML(
+    string=contenu,
+    base_url=""
+).write_pdf(pdf_buffer)
 
     pdf_buffer.seek(0)
 
