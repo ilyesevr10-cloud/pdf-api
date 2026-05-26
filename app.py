@@ -215,7 +215,6 @@ def generate_pdf():
 def generate_proposal():
 
     data = request.json
-
     contenu = data.get("contenu", "")
 
     buffer = io.BytesIO()
@@ -230,24 +229,22 @@ def generate_proposal():
     )
 
     styles = getSampleStyleSheet()
-
     elements = []
 
-    title = Paragraph(
-        "PROPOSITION COMMERCIALE IA",
-        styles['Title']
+    title = """
+    <font size="26">
+    <b>PROPOSITION COMMERCIALE IA</b>
+    </font>
+    """
+
+    elements.append(Paragraph(title, styles['Title']))
+    elements.append(Spacer(1, 30))
+
+    contenu = contenu.replace("\n", "<br/>")
+
+    elements.append(
+        Paragraph(contenu, styles['BodyText'])
     )
-
-    elements.append(title)
-
-    elements.append(Spacer(1, 20))
-
-    texte = Paragraph(
-        contenu,
-        styles['BodyText']
-    )
-
-    elements.append(texte)
 
     doc.build(elements)
 
@@ -259,10 +256,5 @@ def generate_proposal():
         as_attachment=True,
         download_name='proposal.pdf'
     )
-
-# =========================
-# START SERVER
-# =========================
-
 if __name__ == '__main__':
-    app.run(port=5000)
+    app.run(host='0.0.0.0', port=10000)
