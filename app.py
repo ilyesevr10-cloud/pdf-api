@@ -10,12 +10,15 @@ from reportlab.platypus import (
 )
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus.flowables import HRFlowable
+
+from weasyprint import HTML
+
 import io
 
 app = Flask(__name__)
 
 # =========================
-# DEVIS PDF
+# DEVIS PDF (REPORTLAB)
 # =========================
 
 @app.route('/generate-pdf', methods=['POST'])
@@ -215,46 +218,23 @@ def generate_pdf():
 def generate_proposal():
 
     data = request.json
+
     contenu = data.get("contenu", "")
 
-    buffer = io.BytesIO()
+    pdf_buffer = io.BytesIO()
 
-    doc = SimpleDocTemplate(
-        buffer,
-        pagesize=A4,
-        rightMargin=40,
-        leftMargin=40,
-        topMargin=40,
-        bottomMargin=40
-    )
+    HTML(string=contenu).write_pdf(pdf_buffer)
 
-    styles = getSampleStyleSheet()
-    elements = []
-
-    title = """
-    <font size="26">
-    <b>PROPOSITION COMMERCIALE IA</b>
-    </font>
-    """
-
-    elements.append(Paragraph(title, styles['Title']))
-    elements.append(Spacer(1, 30))
-
-    contenu = contenu.replace("\n", "<br/>")
-
-    elements.append(
-        Paragraph(contenu, styles['BodyText'])
-    )
-
-    doc.build(elements)
-
-    buffer.seek(0)
+    pdf_buffer.seek(0)
 
     return send_file(
-        buffer,
+        pdf_buffer,
         mimetype='application/pdf',
         as_attachment=True,
         download_name='proposal.pdf'
     )
+
+# =========================
+
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=10000)
